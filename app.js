@@ -1,21 +1,26 @@
+// --- DARK MODE LOGIC (Sync body.dark-mode & [data-theme="dark"]) ---
+function applyThemeState(isDark) {
+    document.body.classList.toggle('dark-mode', isDark);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    const btn = document.getElementById('dark-mode-btn');
+    if (btn) {
+        btn.innerHTML = isDark
+            ? '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>'
+            : '<i class="fa-solid fa-moon"></i>';
+    }
+}
 
-// --- DARK MODE LOGIC ---
-const currentTheme = localStorage.getItem('theme');
-if (currentTheme === 'dark') {
-    document.body.classList.add('dark-mode');
+const initialTheme = localStorage.getItem('theme');
+if (initialTheme === 'dark') {
+    applyThemeState(true);
 }
 
 function toggleDarkMode() {
-    document.body.classList.toggle('dark-mode');
-    const btn = document.getElementById('dark-mode-btn');
-    if (document.body.classList.contains('dark-mode')) {
-        localStorage.setItem('theme', 'dark');
-        btn.innerHTML = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
-    } else {
-        localStorage.setItem('theme', 'light');
-        btn.innerHTML = '<i class="fa-solid fa-moon"></i>';
-    }
+    const nextIsDark = !document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', nextIsDark ? 'dark' : 'light');
+    applyThemeState(nextIsDark);
 }
+
 // --- DỮ LIỆU GIẢ LẬP (MOCK DATA) ---
 function sortVerifiedFirst(rooms) {
     const verifiedParties = ["Hội Sinh viên Hà Nội", "Đoàn Thanh niên", "Công an Phường"];
@@ -25,6 +30,7 @@ function sortVerifiedFirst(rooms) {
         return bVer - aVer;
     });
 }
+
 const mockRooms = [
     {
         id: 1, price: "1,800,000đ", title: "Phòng trọ tiện nghi tại Triều Khúc",
@@ -309,11 +315,41 @@ const mockRooms = [
 ];
 
 const mockScams = [
-    { phone: "0987.654.111", info: "Bắt chuyển khoản cọc trước khi xem nhà. Bị report bởi 15 sinh viên.", type: "LỪA CỌC" },
-    { phone: "0912.345.222", info: "Tự xưng chủ nhà nhưng là cò mồi thu phí dẫn đường cắt cổ.", type: "CÒ MỒI DỎM" },
-    { phone: "0345.678.333", info: "Đăng ảnh ảo, nhà thực tế lụp xụp, đòi cọc 3 tháng.", type: "TREO ĐẦU DÊ" },
-    { phone: "0977.111.444", info: "Lừa ký hợp đồng với điều khoản vô lý, phạt tiền không rõ ràng.", type: "HỢP ĐỒNG ẢO" },
-    { phone: "0888.999.555", info: "Quỵt tiền cọc của sinh viên khi trả phòng.", type: "QUỴT CỌC" }
+    {
+        phone: "0987.654.111",
+        stk: "19035829104811 (Techcombank)",
+        fb: "fb.com/phongtro.giare.hadong.99",
+        info: "Bắt chuyển khoản cọc trước khi xem nhà. Bị report bởi 15 sinh viên.",
+        type: "LỪA CỌC"
+    },
+    {
+        phone: "0912.345.222",
+        stk: "0011004291822 (Vietcombank)",
+        fb: "fb.com/moigioi.thanhxuan.hot",
+        info: "Tự xưng chủ nhà nhưng là cò mồi thu phí dẫn đường cắt cổ.",
+        type: "CÒ MỒI DỎM"
+    },
+    {
+        phone: "0345.678.333",
+        stk: "998877661233 (MB Bank)",
+        fb: "fb.com/chutro.trieukhuc.re",
+        info: "Đăng ảnh ảo, nhà thực tế lụp xụp, đòi cọc 3 tháng.",
+        type: "TREO ĐẦU DÊ"
+    },
+    {
+        phone: "0977.111.444",
+        stk: "21510002837444 (BIDV)",
+        fb: "fb.com/chungcumini.ptit.fake",
+        info: "Lừa ký hợp đồng với điều khoản vô lý, phạt tiền không rõ ràng.",
+        type: "HỢP ĐỒNG ẢO"
+    },
+    {
+        phone: "0888.999.555",
+        stk: "102938475555 (VPBank)",
+        fb: "fb.com/nhatro.phungkhoang.555",
+        info: "Quỵt tiền cọc của sinh viên khi trả phòng.",
+        type: "QUỴT CỌC"
+    }
 ];
 
 const botNames = ["Hoàng Long", "Trần Mai", "Nguyễn Tuấn", "Lê Hương", "Vũ Huy"];
@@ -333,26 +369,170 @@ let sentRequests = JSON.parse(localStorage.getItem('sentRequests') || '[]');
 let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
 let requestingRoomId = null;
 
+// --- LANDING PAGE INTERACTIONS (Sticky Header, Reveals, Count-up, FAQ, Final CTA) ---
+function initLandingEffects() {
+    const header = document.getElementById('site-header');
+    if (header) {
+        const updateHeaderScroll = () => {
+            header.classList.toggle('scrolled', window.scrollY > 12);
+        };
+        window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+        updateHeaderScroll();
+    }
+
+    // Scroll reveal observer
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => revealObserver.observe(el));
+    } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+    }
+
+    // Stat count-up animation
+    const statNumbers = document.querySelectorAll('.stat-number[data-count]');
+    const runCountUp = (el) => {
+        const target = parseInt(el.dataset.count, 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 900;
+        const start = performance.now();
+        const step = (now) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+
+    if ('IntersectionObserver' in window && statNumbers.length > 0) {
+        const statsObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    runCountUp(entry.target);
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        statNumbers.forEach(el => statsObserver.observe(el));
+    }
+}
+
+function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    if (!item) return;
+    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+    // Close siblings for clean single-open accordion
+    document.querySelectorAll('.faq-item.open').forEach(openItem => {
+        if (openItem !== item) {
+            openItem.classList.remove('open');
+            const trigger = openItem.querySelector('.faq-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    btn.setAttribute('aria-expanded', String(!isExpanded));
+    item.classList.toggle('open', !isExpanded);
+}
+
+function handleFinalCtaSubmit(event) {
+    event.preventDefault();
+    const emailInput = document.getElementById('final-cta-email');
+    const budgetSelect = document.getElementById('final-cta-budget');
+    const successBox = document.getElementById('final-cta-success');
+    const successText = document.getElementById('final-cta-success-text');
+    if (!emailInput || !successBox || !successText) return;
+
+    const email = emailInput.value.trim();
+    const budget = budgetSelect ? budgetSelect.value : 'Dưới 2.5 Triệu';
+    if (!email) return;
+
+    successText.textContent = `Đã đăng ký! Thông báo phòng Tick Xanh (${budget}) sẽ được gửi tới ${email}.`;
+    successBox.classList.remove('hidden');
+    emailInput.value = '';
+}
+
+function scrollToAndFilter(type) {
+    const target = document.getElementById('kham-pha-phong-tro');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    handleFilter(type);
+}
+
+function scrollToAndHeatmap() {
+    const target = document.getElementById('kham-pha-phong-tro');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!heatmapOn) toggleHeatmap();
+}
+
+function openLegalModal(topic) {
+    const titleEl = document.getElementById('legal-modal-title');
+    const bodyEl = document.getElementById('legal-modal-body');
+    const contentMap = {
+        privacy: {
+            title: '<i class="fa-solid fa-user-shield" style="color:var(--primary);"></i> Chính sách bảo mật',
+            body: '<p>My Rent Place chỉ sử dụng thông tin đăng nhập Google/SĐT để lưu danh sách phòng yêu thích, lịch sử liên hệ và bảo vệ giao dịch cọc Escrow. Dữ liệu sinh viên không bao giờ được chia sẻ cho bên môi giới thứ ba.</p>'
+        },
+        terms: {
+            title: '<i class="fa-solid fa-scale-balanced" style="color:var(--primary);"></i> Điều khoản sử dụng',
+            body: '<p>Nền tảng nghiêm cấm hành vi đăng ảnh ảo, tăng giá điện nước sai cam kết hoặc đòi phí dẫn phòng. Tài khoản vi phạm sẽ bị khóa vĩnh viễn và đưa vào Danh sách đen công khai.</p>'
+        },
+        escrow: {
+            title: '<i class="fa-solid fa-building-lock" style="color:var(--primary);"></i> Quy chế Cọc Trung Gian (Escrow)',
+            body: '<p>1. Sinh viên chuyển tiền cọc vào ví bảo lãnh của My Rent Place.<br>2. Số tiền được đóng băng cho tới ngày nhận phòng.<br>3. Chỉ khi sinh viên xác nhận phòng đúng như video Tick Xanh, tiền mới giải ngân cho chủ trọ.</p>'
+        },
+        verify: {
+            title: '<i class="fa-solid fa-circle-check" style="color:var(--success);"></i> Hướng dẫn kiểm định Tick Xanh',
+            body: '<p>Mỗi phòng Tick Xanh trải qua 3 bước: (1) Đối chiếu CCCD &amp; giấy tờ chủ nhà, (2) Sinh viên tình nguyện quay video liền mạch thực tế, (3) Xác nhận bảng giá điện, nước, internet cố định.</p>'
+        },
+        'social-fb': {
+            title: '<i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Cộng đồng Facebook My Rent Place',
+            body: '<p>Kết nối cùng hơn 1,200 tân sinh viên PTIT tại fanpage chính thức: <strong>My Rent Place — Trọ Sạch PTIT</strong> để cập nhật cảnh báo lừa đảo mỗi ngày.</p>'
+        },
+        'social-tt': {
+            title: '<i class="fa-brands fa-tiktok" style="color:var(--accent);"></i> Kênh TikTok Review Phòng Thật',
+            body: '<p>Theo dõi series video walk-through 60 giây soi từng ngõ ngách phòng trọ quanh Triều Khúc, Mỗ Lao, Văn Quán trên kênh <strong>@myrentplace.ptit</strong>.</p>'
+        },
+        'social-yt': {
+            title: '<i class="fa-brands fa-youtube" style="color:var(--danger);"></i> Kênh YouTube Cẩm Nang Tân Sinh Viên',
+            body: '<p>Xem hướng dẫn soi hợp đồng thuê nhà, kiểm tra công tơ điện và kinh nghiệm tìm trọ không mất tiền oan cùng Hội Sinh Viên PTIT.</p>'
+        }
+    };
+    const item = contentMap[topic] || contentMap.privacy;
+    if (titleEl) titleEl.innerHTML = item.title;
+    if (bodyEl) bodyEl.innerHTML = item.body;
+    const modal = document.getElementById('legal-modal');
+    if (modal) modal.classList.remove('hidden');
+}
+
 // --- GOOGLE IDENTITY SERVICES (ĐĂNG NHẬP THẬT) ---
 window.onload = function () {
+    initLandingEffects();
     renderHomeList();
     initMap();
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme === 'dark') {
-        const btn = document.getElementById('dark-mode-btn');
-        if (btn) btn.innerHTML = '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i>';
+        applyThemeState(true);
     }
 
-    const GOOGLE_CLIENT_ID = "212798554667-taq34omvlal7l0dkmmen80m7aog9brh6.apps.googleusercontent.com"; 
-    if(typeof google !== 'undefined') {
+    const GOOGLE_CLIENT_ID = "212798554667-taq34omvlal7l0dkmmen80m7aog9brh6.apps.googleusercontent.com";
+    if (typeof google !== 'undefined') {
         google.accounts.id.initialize({
             client_id: GOOGLE_CLIENT_ID,
             callback: handleCredentialResponse
         });
     } else {
-        document.getElementById("google-btn-wrapper").innerHTML = "<p style='color:red;'>Không tải được Google SDK</p>";
+        const wrapper = document.getElementById("google-btn-wrapper");
+        if (wrapper) wrapper.innerHTML = "<span style='color:var(--danger); font-size:0.82rem;'>Offline Google</span>";
     }
-    
+
     if (currentUser) {
         renderUserProfile(currentUser);
     } else {
@@ -366,34 +546,32 @@ function renderUserProfile(user) {
         <div class="user-profile">
             <img src="${user.picture}" alt="Avatar">
             <span>${user.name}</span>
-            <button onclick="logout()" title="Đăng xuất" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-left:8px; font-size:1.1rem;"><i class="fa-solid fa-power-off"></i></button>
+            <button onclick="logout()" title="Đăng xuất" aria-label="Đăng xuất" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-left:4px; font-size:1.05rem;"><i class="fa-solid fa-power-off"></i></button>
         </div>
     `;
-    document.getElementById("saved-rooms-btn").style.display = "inline-block";
-    document.getElementById("history-btn").style.display = "inline-block";
+    document.getElementById("saved-rooms-btn").style.display = "inline-flex";
+    document.getElementById("history-btn").style.display = "inline-flex";
 }
 
-// Hàm hiển thị lại các nút Đăng nhập
 function renderLoginButtons() {
     const authContainer = document.getElementById('auth-container');
     authContainer.innerHTML = `
         <div id="google-btn-wrapper"></div>
-        <span style="color: #64748b; font-size: 0.9rem;">hoặc</span>
-        <button class="guest-btn" onclick="loginAsGuest()"><i class="fa-regular fa-user"></i> Chế độ Khách</button>
+        <span class="auth-divider">hoặc</span>
+        <button class="guest-btn" onclick="loginAsGuest()"><i class="fa-regular fa-user"></i> Khách</button>
     `;
-    if(typeof google !== 'undefined') {
+    if (typeof google !== 'undefined') {
         google.accounts.id.renderButton(
             document.getElementById("google-btn-wrapper"),
-            { theme: "outline", size: "large" } 
+            { theme: "outline", size: "large" }
         );
     }
 }
 
-// Hàm Đăng xuất
 function logout() {
     currentUser = null;
     localStorage.removeItem('currentUser');
-    if(typeof google !== 'undefined') {
+    if (typeof google !== 'undefined') {
         google.accounts.id.disableAutoSelect();
     }
     renderLoginButtons();
@@ -401,37 +579,24 @@ function logout() {
     document.getElementById("history-btn").style.display = "none";
 }
 
-// Hàm xử lý sau khi đăng nhập Google thành công
 function handleCredentialResponse(response) {
-    // response.credential là chuỗi JWT chứa thông tin user
-    // Giải mã JWT (đơn giản bằng cách parse base64 payload)
     const responsePayload = decodeJwtResponse(response.credential);
     currentUser = { name: responsePayload.name, picture: responsePayload.picture, type: 'google' };
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
-
-    console.log("ID: " + responsePayload.sub);
-    console.log('Full Name: ' + responsePayload.name);
-    console.log('Given Name: ' + responsePayload.given_name);
-    console.log('Image URL: ' + responsePayload.picture);
-    console.log('Email: ' + responsePayload.email);
-
-    // Đổi giao diện UI: Xóa nút đăng nhập, hiển thị Avatar và Tên cùng nút Logout
     renderUserProfile(currentUser);
 }
 
-// Hàm giải mã JWT (chỉ dùng cho Frontend demo)
 function decodeJwtResponse(token) {
-    var base64Url = token.split('.')[1];
-    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function (c) {
         return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
     }).join(''));
     return JSON.parse(jsonPayload);
 }
 
-// Hàm xử lý Đăng nhập Ẩn danh (Chế độ Khách)
 function loginAsGuest() {
-    currentUser = { name: 'Khách truy cập', picture: 'https://ui-avatars.com/api/?name=Khách&background=cbd5e1&color=fff', type: 'guest' };
+    currentUser = { name: 'Khách truy cập', picture: 'https://ui-avatars.com/api/?name=Khách&background=0B5D4B&color=fff', type: 'guest' };
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
     renderUserProfile(currentUser);
 }
@@ -439,24 +604,26 @@ function loginAsGuest() {
 // --- RENDER DỮ LIỆU ---
 function renderHomeList(data = mockRooms) {
     const container = document.getElementById('listing-container');
-    if(data.length === 0) { container.innerHTML = '<div style="padding:20px;color:#64748b;">Không tìm thấy phòng trọ nào phù hợp.</div>'; return; }
+    if (data.length === 0) {
+        container.innerHTML = '<div style="padding:20px;color:var(--text-muted);">Không tìm thấy phòng trọ nào phù hợp.</div>';
+        return;
+    }
     container.innerHTML = data.map(room => `
-
         <div class="listing-card" onclick="openDetail(${room.id})">
             <div class="image-wrapper">
-                <img src="${room.img}" alt="Room">
+                <img src="${room.img}" alt="${room.title}" loading="lazy">
                 <div class="badge-verified"><i class="fa-solid fa-circle-check"></i> Đã kiểm duyệt</div>
             </div>
             <div class="listing-info">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div class="price">${room.price}</div>
-                    <span style="font-size:0.9rem; font-weight:600; color:var(--text-main); background:var(--bg-secondary); padding:4px 8px; border-radius:6px;">${room.area || '20m2'}</span>
+                    <span style="font-size:0.84rem; font-weight:700; color:var(--text-main); background:var(--bg-secondary); padding:4px 8px; border-radius:6px;">${room.area || '20m²'}</span>
                 </div>
                 <h3>${room.title}</h3>
                 <p class="location"><i class="fa-solid fa-location-dot"></i> ${room.distance}</p>
-                <div style="margin-top:15px; border-top: 1px solid var(--border-color); padding-top:10px;">
-                    <label style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; color:var(--text-muted); font-size:0.95rem; font-weight:500;" onclick="event.stopPropagation()">
-                        <input type="checkbox" onchange="toggleCompare(${room.id}, this)" class="compare-cb" id="cb-${room.id}"> <i class="fa-solid fa-scale-balanced"></i> So sánh phòng
+                <div style="margin-top:14px; border-top: 1px solid var(--border-color); padding-top:10px;">
+                    <label style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; color:var(--text-muted); font-size:0.9rem; font-weight:600;" onclick="event.stopPropagation()">
+                        <input type="checkbox" onchange="toggleCompare(${room.id}, this)" class="compare-cb" id="cb-${room.id}" ${compareList.includes(room.id) ? 'checked' : ''}> <i class="fa-solid fa-scale-balanced"></i> So sánh phòng
                     </label>
                 </div>
             </div>
@@ -464,22 +631,23 @@ function renderHomeList(data = mockRooms) {
     `).join('');
 }
 
-// --- MODAL LOGIC (Web dùng Modal thay vì chuyển View) ---
+// --- MODAL LOGIC ---
 function openDetail(id) {
     document.getElementById('compare-modal').classList.add('hidden');
     const room = mockRooms.find(r => r.id === id);
+    if (!room) return;
     const numComments = Math.floor(Math.random() * 2) + 2;
     let commentsHTML = '';
-    for(let i=0; i<numComments; i++) {
+    for (let i = 0; i < numComments; i++) {
         const name = botNames[Math.floor(Math.random() * botNames.length)];
         const text = botComments[Math.floor(Math.random() * botComments.length)];
         commentsHTML += `
             <div class="comment-card">
                 <div class="comment-header">
-                    <img src="https://ui-avatars.com/api/?name=${name}&background=random" alt="Avatar">
+                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random" alt="Avatar">
                     <div>
-                        <div class="comment-author">${name}</div>
-                        <div style="font-size: 0.8rem; color: #64748b;">${Math.floor(Math.random() * 10) + 1} ngày trước</div>
+                        <div class="comment-author" style="font-weight:700;">${name}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">${Math.floor(Math.random() * 10) + 1} ngày trước</div>
                     </div>
                 </div>
                 <p class="comment-text">${text}</p>
@@ -487,73 +655,72 @@ function openDetail(id) {
         `;
     }
 
+    const ytId = ["swYbiuL-IuM", "YKphyT2Ak9g", "KJsyYZDaXlg", "-8e4cMlWZ3U", "SG_KkgLpwsw", "10msILHmtIM", "2n8AQIe_654", "oYOi1uadXtM", "izE4yqdrOOk", "JhAuxE9rpv0", "nHkuoBsuoos", "utDkzS1333g", "b_6ZNEwlKcQ", "MMWW5pn967Q", "ylNVkby02lo"][room.id % 15];
+
     const html = `
         <div class="detail-grid">
             <div class="detail-left">
-                <iframe src="https://www.youtube.com/embed/${ ["swYbiuL-IuM", "YKphyT2Ak9g", "KJsyYZDaXlg", "-8e4cMlWZ3U", "SG_KkgLpwsw", "10msILHmtIM", "2n8AQIe_654", "oYOi1uadXtM", "izE4yqdrOOk", "JhAuxE9rpv0", "nHkuoBsuoos", "utDkzS1333g", "b_6ZNEwlKcQ", "MMWW5pn967Q", "ylNVkby02lo"][room.id % 15] }?autoplay=1&mute=1&loop=1" style="width:100%; height:400px; object-fit:cover; border-radius:12px; margin-bottom:20px; border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
-                <h2 style="font-size:2rem; margin-bottom:10px;">${room.title}</h2>
-                <p style="color:#64748b; font-size:1.1rem; margin-bottom:20px; cursor:pointer;" onclick="focusOnMap(${room.lat}, ${room.lng})">
-                    <i class="fa-solid fa-location-dot"></i> ${room.address} 
-                    <span style="font-size:0.9rem; color:#2563eb; margin-left:10px;">(Xem vị trí trên bản đồ)</span>
+                <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1" style="width:100%; height:360px; border-radius:16px; margin-bottom:20px; border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                <h2 style="font-size:1.8rem; margin-bottom:8px;">${room.title}</h2>
+                <p style="color:var(--text-muted); font-size:1rem; margin-bottom:18px; cursor:pointer;" onclick="focusOnMap(${room.lat}, ${room.lng})">
+                    <i class="fa-solid fa-location-dot" style="color:var(--accent);"></i> ${room.address}
+                    <span style="font-size:0.9rem; color:var(--primary); font-weight:700; margin-left:8px;">(Xem vị trí trên bản đồ)</span>
                 </p>
-                
+
                 <div class="host-info">
-                    <img src="https://ui-avatars.com/api/?name=Xác+Thực&background=10b981&color=fff" alt="Host">
+                    <img src="https://ui-avatars.com/api/?name=Xac+Thuc&background=10b981&color=fff" alt="Host">
                     <div>
-                        <h4 style="color:#10b981; font-size:1.1rem;">Đã xác thực bởi: ${room.verifiedBy}</h4>
-                        <p style="color:#64748b;">Khảo sát thực tế ngày: ${room.verifiedDate}</p>
+                        <h4 style="color:var(--success); font-size:1.05rem;">Đã xác thực bởi: ${room.verifiedBy}</h4>
+                        <p style="color:var(--text-muted); font-size:0.9rem;">Khảo sát thực tế ngày: ${room.verifiedDate}</p>
                     </div>
                 </div>
 
-                
-                <div class="detailed-rating" style="margin-bottom:20px; background:var(--bg-card); padding:15px; border-radius:8px; border:1px solid var(--border-color);">
+                <div class="detailed-rating" style="margin-bottom:20px; background:var(--bg-color); padding:16px; border-radius:14px; border:1px solid var(--border-color);">
                     <h4 style="margin-bottom:10px; font-size:1rem; color:var(--text-main);">Đánh giá chi tiết</h4>
-                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:5px;">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
                         <span style="width:80px; font-size:0.9rem; color:var(--text-muted);">An ninh</span>
-                        <div style="flex:1; background:#cbd5e1; height:8px; border-radius:4px; overflow:hidden;"><div style="width:90%; background:#10b981; height:100%;"></div></div>
+                        <div style="flex:1; background:var(--border-color); height:8px; border-radius:4px; overflow:hidden;"><div style="width:90%; background:#10b981; height:100%;"></div></div>
                         <span style="font-size:0.9rem; width:30px; color:var(--text-main);">4.5</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:5px;">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
                         <span style="width:80px; font-size:0.9rem; color:var(--text-muted);">Vệ sinh</span>
-                        <div style="flex:1; background:#cbd5e1; height:8px; border-radius:4px; overflow:hidden;"><div style="width:80%; background:#10b981; height:100%;"></div></div>
+                        <div style="flex:1; background:var(--border-color); height:8px; border-radius:4px; overflow:hidden;"><div style="width:80%; background:#10b981; height:100%;"></div></div>
                         <span style="font-size:0.9rem; width:30px; color:var(--text-main);">4.0</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:10px;">
                         <span style="width:80px; font-size:0.9rem; color:var(--text-muted);">Chủ nhà</span>
-                        <div style="flex:1; background:#cbd5e1; height:8px; border-radius:4px; overflow:hidden;"><div style="width:70%; background:#f59e0b; height:100%;"></div></div>
+                        <div style="flex:1; background:var(--border-color); height:8px; border-radius:4px; overflow:hidden;"><div style="width:70%; background:#f59e0b; height:100%;"></div></div>
                         <span style="font-size:0.9rem; width:30px; color:var(--text-main);">3.5</span>
                     </div>
                 </div>
-                <div class="comments-section">
 
+                <div class="comments-section">
                     <h3><i class="fa-solid fa-comments"></i> Trải nghiệm sinh viên cũ</h3>
                     ${commentsHTML}
                 </div>
             </div>
-            
+
             <div class="detail-right">
                 <div class="price-box">
-                    <h2>${room.price}<span>/tháng</span></h2>
+                    <h2>${room.price}<span style="font-size:1rem; color:var(--text-muted);">/tháng</span></h2>
                     <ul>
-                        <li><span style="color:#64748b;"><i class="fa-solid fa-bolt"></i> Điện</span> <strong>3.5k / số</strong></li>
-                        <li><span style="color:#64748b;"><i class="fa-solid fa-droplet"></i> Nước</span> <strong>100k / tháng</strong></li>
-                        <li><span style="color:#64748b;"><i class="fa-solid fa-trash"></i> Rác sinh hoạt</span> <strong>50k / tháng</strong></li>
+                        <li><span style="color:var(--text-muted);"><i class="fa-solid fa-bolt"></i> Điện</span> <strong>${room.elec} / số</strong></li>
+                        <li><span style="color:var(--text-muted);"><i class="fa-solid fa-droplet"></i> Nước</span> <strong>${room.water} / tháng</strong></li>
+                        <li><span style="color:var(--text-muted);"><i class="fa-solid fa-trash"></i> Rác sinh hoạt</span> <strong>50k / tháng</strong></li>
                     </ul>
                     <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
-                        <button class="book-btn" onclick="openAIContract()" style="width:100%; background:transparent; border:1px solid #8b5cf6; color:#8b5cf6; margin-bottom:10px;"><i class="fa-solid fa-robot"></i> Nhờ AI Quét Hợp Đồng Mẫu</button>
-                          <button class="book-btn" onclick="openEscrow()" style="width:100%; background:#10b981; border:none;"><i class="fa-solid fa-shield-halved"></i> Đặt Cọc Qua App (Escrow)</button>
+                        <button class="book-btn" onclick="openAIContract()" style="width:100%; background:transparent; border:1.5px solid var(--primary); color:var(--primary); box-shadow:none;"><i class="fa-solid fa-robot"></i> Nhờ AI Quét Hợp Đồng Mẫu</button>
+                        <button class="book-btn" onclick="openEscrow()" style="width:100%; background:#10b981; border:none;"><i class="fa-solid fa-shield-halved"></i> Đặt Cọc Qua App (Escrow)</button>
                         <div style="display:flex; gap:10px;">
-                            <button class="book-btn" onclick="sendRentalRequest(${room.id})" style="flex:1; background:transparent; color:#2563eb; border:1px solid #2563eb;">Liên hệ sđt</button>
-                            <button class="save-btn" onclick="toggleSaveRoom(${room.id})" id="save-room-btn-${room.id}" style="padding: 12px 20px; border-radius: 8px; border: 1px solid #cbd5e1; background: transparent; cursor:pointer; color: #ef4444;"><i class="${savedRooms.includes(room.id) ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
+                            <button class="book-btn" onclick="sendRentalRequest(${room.id})" style="flex:1; background:var(--accent); border:none; box-shadow:var(--shadow-btn);">Liên hệ sđt</button>
+                            <button class="save-btn" onclick="toggleSaveRoom(${room.id})" id="save-room-btn-${room.id}" aria-label="Lưu phòng trọ" style="padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); cursor:pointer; color: var(--danger);"><i class="${savedRooms.includes(room.id) ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
                         </div>
                     </div>
-                    <div style="margin-top:15px;">
-                        <button onclick="reportScam(${room.id})" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ef4444; background:#fef2f2; color:#ef4444; font-weight:600; cursor:pointer;">
+                    <div style="margin-top:14px;">
+                        <button onclick="reportScam(${room.id})" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--danger); background:rgba(225,29,72,0.08); color:var(--danger); font-weight:700; cursor:pointer;">
                             <i class="fa-solid fa-flag"></i> Cắm cờ lừa đảo
                         </button>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -563,17 +730,30 @@ function openDetail(id) {
     document.getElementById('detail-modal').classList.remove('hidden');
 }
 
-function openBlacklist() {
+function renderScamList(scams) {
     const container = document.getElementById('scam-list-container');
-    container.innerHTML = mockScams.map(scam => `
+    if (!container) return;
+    if (scams.length === 0) {
+        container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">Tuyệt vời! Không tìm thấy dữ liệu lừa đảo nào khớp với từ khóa.</div>';
+        return;
+    }
+    container.innerHTML = scams.map(scam => `
         <div class="scam-card">
             <div class="scam-icon"><i class="fa-solid fa-ban"></i></div>
             <div>
-                <h3 style="font-size:1.4rem; margin-bottom:10px;">${scam.phone} <span class="badge-scam">${scam.type}</span></h3>
-                <p style="color:#64748b; font-size:1.1rem;">${scam.info}</p>
+                <h3 style="font-size:1.2rem; margin-bottom:6px;">${scam.phone} <span class="badge-scam">${scam.type}</span></h3>
+                <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+                    ${scam.stk ? `<div><strong>STK:</strong> ${scam.stk}</div>` : ''}
+                    ${scam.fb ? `<div><strong>Facebook:</strong> ${scam.fb}</div>` : ''}
+                </div>
+                <p style="color:var(--text-main); font-size:0.96rem;">${scam.info}</p>
             </div>
         </div>
     `).join('');
+}
+
+function openBlacklist() {
+    renderScamList(mockScams);
     document.getElementById('blacklist-modal').classList.remove('hidden');
 }
 
@@ -583,29 +763,35 @@ function closeModal(modalId) {
 
 // --- BẢN ĐỒ LEAFLET ---
 function initMap() {
-    const ptitLat = 20.9806; const ptitLng = 105.7877;
+    const ptitLat = 20.9806;
+    const ptitLng = 105.7877;
     map = L.map('map-container').setView([ptitLat, ptitLng], 12);
 
     L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}', {
         attribution: '© Google Maps'
     }).addTo(map);
 
-    var ptitIcon = L.icon({ iconUrl: 'https://img.icons8.com/color/48/university.png', iconSize: [40, 40] });
-    L.marker([ptitLat, ptitLng], {icon: ptitIcon}).addTo(map).bindPopup("<b>Học viện Công nghệ Bưu chính Viễn thông (PTIT)</b>");
+    const ptitIcon = L.icon({ iconUrl: 'https://img.icons8.com/color/48/university.png', iconSize: [40, 40] });
+    L.marker([ptitLat, ptitLng], { icon: ptitIcon }).addTo(map).bindPopup("<b>Học viện Công nghệ Bưu chính Viễn thông (PTIT)</b>");
 
     currentRooms = sortVerifiedFirst([...mockRooms]);
     renderMapMarkers(currentRooms);
+
+    // Ensure crisp tiles inside framed landing container
+    setTimeout(() => map && map.invalidateSize(), 300);
+    window.addEventListener('resize', () => map && map.invalidateSize());
 }
 
 function renderMapMarkers(data) {
+    if (!map) return;
     markersArray.forEach(marker => map.removeLayer(marker));
     markersArray = [];
 
-    var roomIcon = L.icon({ iconUrl: 'https://img.icons8.com/fluency/48/map-pin.png', iconSize: [36, 36] });
+    const roomIcon = L.icon({ iconUrl: 'https://img.icons8.com/fluency/48/map-pin.png', iconSize: [36, 36] });
     data.forEach(room => {
-        let marker = L.marker([room.lat, room.lng], {icon: roomIcon})
-         .addTo(map)
-         .bindPopup(`<b>${room.price}</b><br><a href="#" onclick="openDetail(${room.id})" style="color:#2563eb; font-weight:bold;">Xem phòng</a>`);
+        const marker = L.marker([room.lat, room.lng], { icon: roomIcon })
+            .addTo(map)
+            .bindPopup(`<b>${room.price}</b><br><a href="#" onclick="openDetail(${room.id}); return false;" style="color:#0B5D4B; font-weight:bold;">Xem phòng</a>`);
         markersArray.push(marker);
     });
 }
@@ -614,10 +800,11 @@ function locateUser() {
     if (navigator.geolocation) {
         document.getElementById('locate-btn').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
         navigator.geolocation.getCurrentPosition(position => {
-            const lat = position.coords.latitude; const lng = position.coords.longitude;
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
             map.setView([lat, lng], 15);
-            var userIcon = L.icon({ iconUrl: 'https://img.icons8.com/color/48/street-view.png', iconSize: [46, 46] });
-            L.marker([lat, lng], {icon: userIcon}).addTo(map).bindPopup("Bạn đang ở đây!").openPopup();
+            const userIcon = L.icon({ iconUrl: 'https://img.icons8.com/color/48/street-view.png', iconSize: [46, 46] });
+            L.marker([lat, lng], { icon: userIcon }).addTo(map).bindPopup("Bạn đang ở đây!").openPopup();
             document.getElementById('locate-btn').innerHTML = '<i class="fa-solid fa-location-crosshairs"></i>';
         }, () => {
             alert("Không thể lấy vị trí. Hãy bật Location trong trình duyệt nhé.");
@@ -628,67 +815,64 @@ function locateUser() {
     }
 }
 
-// --- TÍNH NĂNG MỚI (TÌM KIẾM, LỌC, LƯU PHÒNG) ---
-
+// --- TÌM KIẾM, LỌC, SẮP XẾP ---
 function removeVietnameseTones(str) {
     if (!str) return "";
     return str.normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .replace(/đ/g, 'd').replace(/Đ/g, 'D');
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D');
 }
 
 function handleSearch() {
     const rawKeyword = document.getElementById("main-search-input").value;
     const keyword = removeVietnameseTones(rawKeyword).toLowerCase().trim();
-    
+
     currentRooms = mockRooms.filter(r => {
         const titleNormalized = removeVietnameseTones(r.title).toLowerCase();
         const addressNormalized = removeVietnameseTones(r.address).toLowerCase();
         return titleNormalized.includes(keyword) || addressNormalized.includes(keyword);
     });
-    
+
     renderHomeList(currentRooms);
     renderMapMarkers(currentRooms);
 }
 
-
 function handleSort() {
     const sortVal = document.getElementById("sort-select").value;
-    let sortedRooms = [...currentRooms];
-    
+    const sortedRooms = [...currentRooms];
+
     if (sortVal === 'price-asc') {
         sortedRooms.sort((a, b) => {
-            const priceA = parseInt(a.price.replace(/[^\d]/g, ''));
-            const priceB = parseInt(b.price.replace(/[^\d]/g, ''));
+            const priceA = parseInt(a.price.replace(/[^\d]/g, ''), 10);
+            const priceB = parseInt(b.price.replace(/[^\d]/g, ''), 10);
             return priceA - priceB;
         });
     } else if (sortVal === 'rating-desc') {
         sortedRooms.sort((a, b) => b.rating - a.rating);
     }
-    
+
     currentRooms = sortedRooms;
     renderHomeList(currentRooms);
     renderMapMarkers(currentRooms);
 }
 
 function handleFilter(type) {
-    // Reset active buttons
     document.querySelectorAll('.filters button').forEach(btn => btn.classList.remove('active'));
-    document.getElementById(`filter-${type}`).classList.add('active');
+    const activeBtn = document.getElementById(`filter-${type}`);
+    if (activeBtn) activeBtn.classList.add('active');
 
     if (type === 'all') {
         currentRooms = sortVerifiedFirst([...mockRooms]);
     } else if (type === 'verified') {
         currentRooms = mockRooms.filter(r => r.verifiedBy);
     } else if (type === 'cheap') {
-        // Convert "1,800,000đ" to 1.8 for comparison
         currentRooms = mockRooms.filter(r => {
-            let priceNum = parseFloat(r.price.replace(/,/g, '').replace('đ', '')) / 1000000;
+            const priceNum = parseFloat(r.price.replace(/,/g, '').replace('đ', '')) / 1000000;
             return priceNum <= 2.5;
         });
     } else if (type === 'near') {
         currentRooms = mockRooms.filter(r => {
-            let distStr = r.distance.split('km')[0];
+            const distStr = r.distance.split('km')[0];
             return parseFloat(distStr) <= 3.0;
         });
     }
@@ -697,24 +881,15 @@ function handleFilter(type) {
 }
 
 function handleBlacklistSearch() {
-    const keyword = document.getElementById("blacklist-search-input").value.trim();
-    const container = document.getElementById('scam-list-container');
-    const filteredScams = mockScams.filter(s => s.phone.includes(keyword) || s.type.toLowerCase().includes(keyword.toLowerCase()));
-    
-    if(filteredScams.length === 0) {
-        container.innerHTML = '<div style="padding:20px;text-align:center;">Tuyệt vời! Không tìm thấy dữ liệu lừa đảo nào khớp với từ khóa.</div>';
-        return;
-    }
-
-    container.innerHTML = filteredScams.map(scam => `
-        <div class="scam-card">
-            <div class="scam-icon"><i class="fa-solid fa-ban"></i></div>
-            <div>
-                <h3 style="font-size:1.4rem; margin-bottom:10px;">${scam.phone} <span class="badge-scam">${scam.type}</span></h3>
-                <p style="color:#64748b; font-size:1.1rem;">${scam.info}</p>
-            </div>
-        </div>
-    `).join('');
+    const raw = document.getElementById("blacklist-search-input").value.trim().toLowerCase();
+    const filteredScams = mockScams.filter(s =>
+        s.phone.toLowerCase().includes(raw) ||
+        (s.stk && s.stk.toLowerCase().includes(raw)) ||
+        (s.fb && s.fb.toLowerCase().includes(raw)) ||
+        s.type.toLowerCase().includes(raw) ||
+        s.info.toLowerCase().includes(raw)
+    );
+    renderScamList(filteredScams);
 }
 
 function toggleSaveRoom(id) {
@@ -724,8 +899,7 @@ function toggleSaveRoom(id) {
         savedRooms.push(id);
     }
     localStorage.setItem('savedRooms', JSON.stringify(savedRooms));
-    
-    // Update button UI
+
     const btn = document.getElementById(`save-room-btn-${id}`);
     if (btn) {
         btn.innerHTML = `<i class="${savedRooms.includes(id) ? 'fa-solid' : 'fa-regular'} fa-heart"></i>`;
@@ -734,21 +908,18 @@ function toggleSaveRoom(id) {
 
 function openSavedRooms() {
     const container = document.getElementById('saved-list-container');
-    const savedData = mockRooms.filter(r => savedRooms.includes(r.id));
-    
-    if (savedData.length === 0) {
-        container.innerHTML = '<div style="padding:20px;text-align:center;">Bạn chưa lưu phòng trọ nào.</div>';
+    if (savedRooms.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-regular fa-heart" style="font-size:3rem; margin-bottom:15px;"></i><br>Bạn chưa lưu phòng nào.</div>';
     } else {
-        container.innerHTML = savedData.map(room => `
-            <div class="listing-card" style="display:flex; flex-direction:row; align-items:center;">
-                <div class="image-wrapper" style="width:120px; height:80px; flex-shrink:0; border-radius:8px; overflow:hidden;">
-                    <img src="${room.img}" alt="Room" style="width:100%; height:100%; object-fit:cover;">
+        const rooms = mockRooms.filter(r => savedRooms.includes(r.id));
+        container.innerHTML = rooms.map(room => `
+            <div class="listing-card" style="display:flex; flex-direction:row; align-items:center; gap:15px; padding:12px;">
+                <img src="${room.img}" alt="${room.title}" style="width:120px; height:88px; object-fit:cover; border-radius:10px; flex-shrink:0;">
+                <div style="flex:1;">
+                    <h4 style="font-size:1.05rem; margin-bottom:4px;">${room.title}</h4>
+                    <p style="color:var(--primary); font-weight:700;">${room.price}</p>
+                    <button onclick="openDetail(${room.id}); closeModal('saved-modal');" class="btn-outline" style="margin-top:8px; padding:6px 14px;">Xem lại</button>
                 </div>
-                <div class="listing-info" style="padding-left:15px; flex:1;">
-                    <h3 style="font-size:1.1rem; margin-bottom:5px;">${room.title}</h3>
-                    <div class="price" style="font-size:1.1rem;">${room.price}</div>
-                </div>
-                <button onclick="openDetail(${room.id}); closeModal('saved-modal');" class="book-btn" style="padding: 8px 15px;">Xem</button>
             </div>
         `).join('');
     }
@@ -757,7 +928,14 @@ function openSavedRooms() {
 
 function focusOnMap(lat, lng) {
     closeModal('detail-modal');
-    map.setView([lat, lng], 17);
+    const explorer = document.getElementById('kham-pha-phong-tro');
+    if (explorer) explorer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+        if (map) {
+            map.invalidateSize();
+            map.setView([lat, lng], 17);
+        }
+    }, 350);
 }
 
 function sendRentalRequest(roomId) {
@@ -766,44 +944,78 @@ function sendRentalRequest(roomId) {
 }
 
 function submitRentalRequest() {
-    const phone = document.getElementById('req-phone').value;
-    if(!phone) { alert('Vui lòng nhập số điện thoại'); return; }
+    const phone = document.getElementById('req-phone').value.trim();
+    const msg = document.getElementById('req-msg').value.trim();
+    if (!phone) {
+        alert('Vui lòng nhập số điện thoại');
+        return;
+    }
+
+    if (requestingRoomId !== null) {
+        sentRequests.unshift({
+            roomId: requestingRoomId,
+            phone,
+            msg: msg || 'Hỏi thuê phòng trọ qua My Rent Place',
+            time: new Date().toLocaleString('vi-VN')
+        });
+        localStorage.setItem('sentRequests', JSON.stringify(sentRequests));
+    }
+
     alert("Thành công! Yêu cầu thuê phòng của bạn đã được gửi đến hệ thống an toàn của MyRentPlace.\nChủ nhà sẽ liên hệ với bạn qua SĐT " + phone + " trong vòng 24h tới để sắp xếp lịch xem nhà thực tế.");
     closeModal('request-modal');
     document.getElementById('req-phone').value = '';
     document.getElementById('req-msg').value = '';
 }
 
+function openHistory() {
+    const container = document.getElementById('history-list-container');
+    if (!sentRequests || sentRequests.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left" style="font-size:3rem; margin-bottom:15px;"></i><br>Bạn chưa liên hệ chủ nhà nào.</div>';
+    } else {
+        container.innerHTML = sentRequests.map(req => {
+            const room = mockRooms.find(r => r.id === req.roomId);
+            if (!room) return '';
+            return `
+                <div class="listing-card" style="display:flex; flex-direction:row; align-items:center; gap:15px; padding:14px;">
+                    <img src="${room.img}" alt="${room.title}" style="width:110px; height:84px; object-fit:cover; border-radius:10px; flex-shrink:0;">
+                    <div style="flex:1;">
+                        <h4 style="font-size:1.02rem; margin-bottom:4px;">${room.title}</h4>
+                        <p style="color:var(--primary); font-weight:700; font-size:0.95rem;">${room.price}</p>
+                        <p style="color:var(--text-muted); font-size:0.84rem; margin-top:4px;">SĐT gửi: ${req.phone} • ${req.time}</p>
+                    </div>
+                    <button onclick="openDetail(${room.id}); closeModal('history-modal');" class="btn-outline">Xem phòng</button>
+                </div>
+            `;
+        }).join('');
+    }
+    document.getElementById('history-modal').classList.remove('hidden');
+}
 
 function reportScam(roomId) {
     const reason = prompt("Vui lòng nhập lý do cắm cờ (Ví dụ: Đòi cọc vô lý, Môi giới lừa đảo, ...):");
     if (reason && reason.trim() !== "") {
         const room = mockRooms.find(r => r.id === roomId);
-        // Create a fake phone number based on room ID
         const fakePhone = "09" + Math.floor(10000000 + Math.random() * 90000000);
         mockScams.unshift({
             phone: fakePhone,
+            stk: "Đang cập nhật đối soát",
+            fb: "Đang cập nhật",
             type: "Cảnh báo mới",
-            info: `Phòng: ${room.address} - Lý do: ${reason}`
+            info: `Phòng: ${room ? room.address : 'Hà Nội'} - Lý do: ${reason}`
         });
         alert("Cảm ơn bạn! Báo cáo đã được ghi nhận và đưa lên hệ thống Danh Sách Đen.");
         closeModal('detail-modal');
-        openBlacklist(); // Open blacklist to show the report
+        openBlacklist();
     }
 }
 
-
-// Close modal when clicking outside overlay
-window.addEventListener('click', function(event) {
+window.addEventListener('click', function (event) {
     if (event.target.classList.contains('modal')) {
         event.target.classList.add('hidden');
     }
 });
 
-
-// --- NEW PROTOTYPE LOGIC ---
-
-// 1. COMPARE
+// --- 1. COMPARE ---
 let compareList = [];
 function toggleCompare(id, cb) {
     if (cb.checked) {
@@ -840,8 +1052,8 @@ function openCompareModal() {
         alert("Hãy chọn ít nhất 2 phòng để so sánh!");
         return;
     }
-    const roomsToCompare = compareList.map(id => mockRooms.find(r => r.id === id));
-    
+    const roomsToCompare = compareList.map(id => mockRooms.find(r => r.id === id)).filter(Boolean);
+
     let headers = '<th>Tiêu chí</th>';
     let rowPrice = '<td>Giá thuê</td>';
     let rowDist = '<td>Khoảng cách PTIT</td>';
@@ -851,7 +1063,7 @@ function openCompareModal() {
 
     roomsToCompare.forEach(r => {
         headers += `<th>${r.title}</th>`;
-        rowPrice += `<td style="font-weight:bold; color:#ef4444;">${r.price}</td>`;
+        rowPrice += `<td style="font-weight:bold; color:var(--accent);">${r.price}</td>`;
         rowDist += `<td>${r.distance}</td>`;
         rowElec += `<td>${r.elec}</td>`;
         rowWater += `<td>${r.water}</td>`;
@@ -874,20 +1086,19 @@ function openCompareModal() {
     document.getElementById('compare-modal').classList.remove('hidden');
 }
 
-// 2. COMMUNITY & ALERTS
-
+// --- 2. COMMUNITY & ALERTS ---
 function openCommunity() {
     document.getElementById('community-modal').classList.remove('hidden');
     switchTab('ghep-tro');
-    
+
     document.getElementById('ghep-tro-content').innerHTML = `
         <div style="display:flex; gap:10px; margin-bottom:20px;">
             <input type="text" id="post-ghep-tro" placeholder="Bạn muốn tìm bạn ghép trọ như thế nào?" class="req-input" style="flex:1;">
             <button class="btn-primary" onclick="submitCommunityPost('ghep-tro')">Đăng</button>
         </div>
         <div id="ghep-tro-list">
-            <div class="scam-card">
-                <img src="https://ui-avatars.com/api/?name=Long" style="width:40px; height:40px; border-radius:50%; margin-right:15px; flex-shrink:0; object-fit:cover;">
+            <div class="scam-card" style="border-left-color:var(--primary);">
+                <img src="https://ui-avatars.com/api/?name=Long&background=0B5D4B&color=fff" alt="Long" style="width:40px; height:40px; border-radius:50%; flex-shrink:0; object-fit:cover;">
                 <div>
                     <h4>Nam D23 cần 1 bạn nam ghép trọ Triều Khúc</h4>
                     <p style="color:var(--text-muted); font-size:0.9rem;">Phòng 2tr5, đầy đủ điều hòa nóng lạnh. Mình gọn gàng ít nhậu.</p>
@@ -896,19 +1107,19 @@ function openCommunity() {
             </div>
         </div>
     `;
-    
+
     document.getElementById('hoi-dap-content').innerHTML = `
         <div style="display:flex; gap:10px; margin-bottom:20px;">
             <input type="text" id="post-hoi-dap" placeholder="Bạn muốn hỏi gì về khu vực PTIT?" class="req-input" style="flex:1;">
             <button class="btn-primary" onclick="submitCommunityPost('hoi-dap')">Đăng</button>
         </div>
         <div id="hoi-dap-list">
-            <div class="scam-card">
-                <img src="https://ui-avatars.com/api/?name=Hằng" style="width:40px; height:40px; border-radius:50%; margin-right:15px; flex-shrink:0; object-fit:cover;">
+            <div class="scam-card" style="border-left-color:var(--primary);">
+                <img src="https://ui-avatars.com/api/?name=Hằng&background=E85D2A&color=fff" alt="Hằng" style="width:40px; height:40px; border-radius:50%; flex-shrink:0; object-fit:cover;">
                 <div>
                     <h4>Khu Vạn Phúc ngập nước không?</h4>
                     <p style="color:var(--text-muted); font-size:0.9rem;">Chào mn, mưa to khu Vạn Phúc Hà Đông có bị lụt không ạ?</p>
-                    <p style="color:#10b981; font-size:0.8rem; margin-top:5px;"><i class="fa-solid fa-reply"></i> 5 câu trả lời</p>
+                    <p style="color:var(--success); font-size:0.84rem; margin-top:5px;"><i class="fa-solid fa-reply"></i> 5 câu trả lời</p>
                 </div>
             </div>
         </div>
@@ -919,49 +1130,52 @@ function submitCommunityPost(type) {
     const input = document.getElementById('post-' + type);
     const text = input.value.trim();
     if (!text) return;
-    
+
     const list = document.getElementById(type + '-list');
     const newCard = document.createElement('div');
     newCard.className = 'scam-card';
+    newCard.style.borderLeftColor = 'var(--primary)';
     newCard.style.animation = 'fadeIn 0.5s';
-    
-    let userName = currentUser ? currentUser.name : 'Khách';
-    let userPic = currentUser ? currentUser.picture : 'https://ui-avatars.com/api/?name=K';
-    
+
+    const userName = currentUser ? currentUser.name : 'Khách';
+    const userPic = currentUser ? currentUser.picture : 'https://ui-avatars.com/api/?name=K';
+
     newCard.innerHTML = `
-        <img src="${userPic}" style="width:40px; height:40px; border-radius:50%; margin-right:15px; flex-shrink:0; object-fit:cover;">
+        <img src="${userPic}" alt="${userName}" style="width:40px; height:40px; border-radius:50%; flex-shrink:0; object-fit:cover;">
         <div>
             <h4>${userName}</h4>
             <p style="color:var(--text-muted); font-size:0.9rem;">${text}</p>
-            <p style="color:#10b981; font-size:0.8rem; margin-top:5px;">Vừa xong</p>
+            <p style="color:var(--success); font-size:0.8rem; margin-top:5px;">Vừa xong</p>
         </div>
     `;
-    
+
     list.insertBefore(newCard, list.firstChild);
     input.value = '';
 }
-function switchTab(tabId) {
+
+function switchTab(tabId, btnEl) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById(tabId + '-content').classList.remove('hidden');
-    event.target.classList.add('active');
+    const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
 }
 
 function openAlertModal() {
     document.getElementById('alert-modal').classList.remove('hidden');
 }
 
-// 3. KYC, ESCROW, AI CONTRACT
+// --- 3. KYC, ESCROW, AI CONTRACT ---
 function openKYC() {
     document.getElementById('kyc-content').innerHTML = `
-        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:15px; margin-bottom:15px;">
+        <div style="border:1px solid var(--border-color); border-radius:12px; padding:16px; margin-bottom:16px; background:var(--bg-color);">
             <div style="display:flex; justify-content:space-between;"><span>Căn cước công dân:</span> <span style="color:#10b981; font-weight:bold;"><i class="fa-solid fa-check"></i> Đã đối chiếu</span></div>
             <div style="display:flex; justify-content:space-between; margin-top:10px;"><span>Sổ đỏ / Quyền sở hữu:</span> <span style="color:#10b981; font-weight:bold;"><i class="fa-solid fa-check"></i> Đã đối chiếu</span></div>
         </div>
         <h4>Timeline Xác Thực</h4>
-        <div style="margin-top:10px; border-left:2px solid #cbd5e1; padding-left:15px; position:relative;">
-            <div style="margin-bottom:15px;"><b style="color:#64748b;">01/09:</b> Chủ nhà gửi hồ sơ lên app</div>
-            <div style="margin-bottom:15px;"><b style="color:#64748b;">03/09:</b> Đội Sinh viên tình nguyện đến quay video</div>
+        <div style="margin-top:10px; border-left:2px solid var(--border-color); padding-left:15px;">
+            <div style="margin-bottom:14px;"><b style="color:var(--text-muted);">01/09:</b> Chủ nhà gửi hồ sơ lên app</div>
+            <div style="margin-bottom:14px;"><b style="color:var(--text-muted);">03/09:</b> Đội Sinh viên tình nguyện đến quay video</div>
             <div><b style="color:#10b981;">05/09:</b> Cấp Tick Xanh và mở đăng</div>
         </div>
     `;
@@ -971,9 +1185,9 @@ function openKYC() {
 function openEscrow() {
     document.getElementById('escrow-content').innerHTML = `
         <div style="text-align:center; padding:10px;">
-            <i class="fa-solid fa-building-lock" style="font-size:3rem; color:#2563eb; margin-bottom:15px;"></i>
+            <i class="fa-solid fa-building-lock" style="font-size:3rem; color:var(--primary); margin-bottom:15px;"></i>
             <h3>Thanh toán tiền cọc: 2,000,000đ</h3>
-            <p style="color:#64748b; margin-top:10px; font-size:0.9rem;">Số tiền này sẽ được giữ tại ví trung gian của MyRentPlace. Khi bạn chuyển đến ở và xác nhận phòng đúng như thực tế, tiền mới được chuyển cho chủ nhà.</p>
+            <p style="color:var(--text-muted); margin-top:10px; font-size:0.92rem;">Số tiền này sẽ được giữ tại ví trung gian của MyRentPlace. Khi bạn chuyển đến ở và xác nhận phòng đúng như thực tế, tiền mới được chuyển cho chủ nhà.</p>
             <button class="book-btn" style="width:100%; margin-top:20px;" onclick="alert('Mô phỏng thanh toán VNPay/Momo thành công!'); closeModal('escrow-modal');">Thanh toán ngay bằng Momo</button>
         </div>
     `;
@@ -983,16 +1197,14 @@ function openEscrow() {
 function openAIContract() {
     const modal = document.getElementById('ai-contract-modal');
     modal.classList.remove('hidden');
-    
+
     const content = document.getElementById('ai-contract-content');
-    
-    // Initial State: Upload / Scan
     content.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center;">
             <i class="fa-solid fa-file-contract" style="font-size:4rem; color:var(--text-muted); margin-bottom:20px;"></i>
             <h3>Tải lên Hợp Đồng Của Bạn</h3>
             <p style="color:var(--text-muted); margin-bottom:20px;">AI sẽ tự động quét và phát hiện các điều khoản mập mờ, bất lợi.</p>
-            <div style="display:flex; gap:10px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
                 <button class="btn-outline">Chọn File (PDF/JPG)</button>
                 <button class="btn-primary" onclick="simulateAIScan()">Dùng Hợp Đồng Mẫu Demo</button>
             </div>
@@ -1002,21 +1214,21 @@ function openAIContract() {
 
 function simulateAIScan() {
     const content = document.getElementById('ai-contract-content');
-    
     content.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center;">
             <i class="fa-solid fa-spinner fa-spin" style="font-size:3rem; color:var(--primary); margin-bottom:20px;"></i>
             <h3>AI đang phân tích ngữ nghĩa hợp đồng...</h3>
-            <div style="width: 80%; background: #e2e8f0; height: 10px; border-radius: 5px; margin-top:20px; overflow:hidden;">
+            <div style="width: 80%; background: var(--border-color); height: 10px; border-radius: 5px; margin-top:20px; overflow:hidden;">
                 <div id="ai-progress" style="width: 0%; height: 100%; background: var(--primary); transition: width 1.5s ease;"></div>
             </div>
         </div>
     `;
-    
+
     setTimeout(() => {
-        document.getElementById('ai-progress').style.width = "100%";
+        const bar = document.getElementById('ai-progress');
+        if (bar) bar.style.width = "100%";
     }, 100);
-    
+
     setTimeout(() => {
         renderAIResult();
     }, 1600);
@@ -1024,38 +1236,35 @@ function simulateAIScan() {
 
 function renderAIResult() {
     const content = document.getElementById('ai-contract-content');
-    
     content.innerHTML = `
-        <div style="display:flex; gap:20px; height: 100%;">
-            <!-- Bản text hợp đồng -->
-            <div style="flex:2; background: white; padding:20px; border-radius:8px; border:1px solid #cbd5e1; overflow-y:auto; color:black; font-family:'Times New Roman', serif; font-size:1.1rem; line-height:1.8;">
-                <h2 style="text-align:center; font-size:1.4rem;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h2>
-                <h3 style="text-align:center; text-decoration:underline; margin-bottom:20px; font-size:1.2rem;">Độc lập - Tự do - Hạnh phúc</h3>
-                <h3 style="text-align:center; margin-bottom:20px;">HỢP ĐỒNG THUÊ NHÀ TRỌ</h3>
+        <div style="display:flex; gap:20px; height: 100%; flex-wrap:wrap;">
+            <div style="flex:2; min-width:260px; background: white; padding:20px; border-radius:10px; border:1px solid #cbd5e1; overflow-y:auto; color:black; font-family:'Times New Roman', serif; font-size:1.05rem; line-height:1.8;">
+                <h2 style="text-align:center; font-size:1.3rem;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h2>
+                <h3 style="text-align:center; text-decoration:underline; margin-bottom:18px; font-size:1.1rem;">Độc lập - Tự do - Hạnh phúc</h3>
+                <h3 style="text-align:center; margin-bottom:18px;">HỢP ĐỒNG THUÊ NHÀ TRỌ</h3>
                 <p>... (Các điều khoản thông thường) ...</p>
                 <p><b>Điều 2: Giá cả và thanh toán</b></p>
                 <p>1. Giá thuê: 2,500,000 VNĐ / tháng.</p>
                 <p>2. Giá điện: <span class="ai-highlight warning" onclick="showAITooltip('Giá điện 4,500đ/số cao hơn 30% so với quy định giá điện bậc thang của Nhà Nước (khoảng 3,000đ - 3,500đ/số).', 'warning')">4,500 VNĐ / 1 kWh</span>.</p>
                 <p>3. Tiền nước: 100,000 VNĐ / 1 người / tháng.</p>
                 <p>4. Các phí khác (Rác, Wifi, Gửi xe): <span class="ai-highlight danger" onclick="showAITooltip('Điều khoản KHÔNG ghi rõ số tiền cụ thể. Rất dễ bị chủ nhà tự ý tăng giá vô lý sau khi đã ký hợp đồng. Yêu cầu ghi rõ con số.', 'danger')">Thu theo quy định của chủ nhà từng thời điểm</span>.</p>
-                
+
                 <p><b>Điều 4: Quy định chấm dứt hợp đồng</b></p>
                 <p>1. Tiền cọc: 5,000,000 VNĐ (Tương đương 2 tháng tiền nhà).</p>
                 <p>2. Nếu Bên B (Người thuê) chuyển đi trước thời hạn hợp đồng (12 tháng), <span class="ai-highlight danger" onclick="showAITooltip('Mức phạt quá nặng! Thông thường nếu báo trước 30 ngày, người thuê có thể được hoàn lại 50% - 100% cọc tùy thỏa thuận.', 'danger')">Bên B sẽ mất toàn bộ tiền cọc và phải đền bù thêm 1 tháng tiền nhà.</span></p>
             </div>
-            
-            <!-- AI Phân tích -->
-            <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
-                <div style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border-color); text-align:center;">
-                    <h3 style="margin-bottom:10px;">Điểm An Toàn</h3>
-                    <div style="font-size:3rem; font-weight:bold; color:var(--danger);">45<span style="font-size:1rem; color:var(--text-muted);">/100</span></div>
-                    <p style="color:var(--danger); font-weight:600; margin-top:10px;"><i class="fa-solid fa-triangle-exclamation"></i> Rủi ro cao</p>
+
+            <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:15px;">
+                <div style="background:var(--bg-card); padding:18px; border-radius:12px; border:1px solid var(--border-color); text-align:center;">
+                    <h3 style="margin-bottom:8px;">Điểm An Toàn</h3>
+                    <div style="font-size:2.8rem; font-weight:bold; color:var(--danger);">45<span style="font-size:1rem; color:var(--text-muted);">/100</span></div>
+                    <p style="color:var(--danger); font-weight:700; margin-top:8px;"><i class="fa-solid fa-triangle-exclamation"></i> Rủi ro cao</p>
                 </div>
-                
-                <div style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border-color); flex:1;">
-                    <h4 style="margin-bottom:15px; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-robot" style="color:var(--primary);"></i> AI Cảnh Báo</h4>
-                    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:15px;">Hãy click vào các phần bị bôi màu (vàng/đỏ) trong hợp đồng để xem phân tích chi tiết của AI.</p>
-                    <div id="ai-tooltip-area" style="padding:15px; border-radius:8px; background:var(--bg-secondary); border-left:4px solid var(--primary); font-size:0.95rem; line-height:1.5;">
+
+                <div style="background:var(--bg-card); padding:18px; border-radius:12px; border:1px solid var(--border-color); flex:1;">
+                    <h4 style="margin-bottom:12px; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-robot" style="color:var(--primary);"></i> AI Cảnh Báo</h4>
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Hãy click vào các phần bị bôi màu (vàng/đỏ) trong hợp đồng để xem phân tích chi tiết của AI.</p>
+                    <div id="ai-tooltip-area" style="padding:14px; border-radius:8px; background:var(--bg-secondary); border-left:4px solid var(--primary); font-size:0.92rem; line-height:1.5;">
                         <i>Chưa chọn điều khoản nào.</i>
                     </div>
                 </div>
@@ -1066,12 +1275,12 @@ function renderAIResult() {
 
 function showAITooltip(text, type) {
     const area = document.getElementById('ai-tooltip-area');
-    let borderColor = type === 'danger' ? 'var(--danger)' : '#f59e0b';
-    area.style.borderLeftColor = borderColor;
+    if (!area) return;
+    area.style.borderLeftColor = type === 'danger' ? 'var(--danger)' : '#f59e0b';
     area.innerHTML = `<b>Phân tích:</b><br><br>${text}`;
 }
 
-// 4. CHATBOT
+// --- 4. CHATBOT ---
 function toggleChat() {
     const w = document.getElementById('chat-window');
     w.classList.toggle('hidden');
@@ -1079,11 +1288,11 @@ function toggleChat() {
 
 function sendMsg(text) {
     const body = document.getElementById('chat-body');
-    body.innerHTML += `<div class="msg user" style="background:#e2e8f0; margin-left:auto; text-align:right;">${text}</div>`;
-    
+    body.innerHTML += `<div class="msg user" style="margin-left:auto; text-align:right;">${text}</div>`;
+
     setTimeout(() => {
-        if(text.includes('< 2 triệu')) {
-            body.innerHTML += `<div class="msg bot">Đây là một số phòng Tick Xanh dưới 2 triệu bạn nên xem: <br><a href="#" onclick="openDetail(2)" style="color:#2563eb;">Phòng Mỗ Lao (1.8tr)</a></div>`;
+        if (text.includes('< 2 triệu')) {
+            body.innerHTML += `<div class="msg bot">Đây là một số phòng Tick Xanh dưới 2 triệu bạn nên xem: <br><a href="#" onclick="openDetail(1); return false;" style="color:var(--primary); font-weight:bold;">Phòng Triều Khúc (1.8tr)</a></div>`;
         } else {
             body.innerHTML += `<div class="msg bot">Khu vực quanh chợ Phùng Khoang dạo này có 2 ca báo cáo lừa cọc. Bạn hãy dùng công cụ Tra Cứu ở góc phải trên cùng nhé!</div>`;
         }
@@ -1091,17 +1300,18 @@ function sendMsg(text) {
     }, 800);
 }
 
-// 5. HEATMAP (Bản đồ tiếng ồn)
+// --- 5. HEATMAP (Bản đồ tiếng ồn) ---
 let heatmapLayers = [];
 let heatmapOn = false;
 
 function toggleHeatmap() {
+    if (!map) return;
     heatmapOn = !heatmapOn;
     const btn = document.getElementById('heatmap-btn');
     if (heatmapOn) {
         btn.style.background = '#fee2e2';
         btn.style.color = '#ef4444';
-        
+
         const noiseData = [
             [20.985, 105.789, 500, 'red', 'Chợ Phùng Khoang (Nhộn nhịp, ồn ào)'],
             [20.975, 105.780, 400, 'orange', 'Ngã tư Nguyễn Trãi (Thường xuyên kẹt xe)'],
@@ -1112,7 +1322,7 @@ function toggleHeatmap() {
             [20.965, 105.770, 350, 'red', 'Khu Xa La (Đông dân cư, kẹt xe giờ cao điểm)'],
             [20.970, 105.790, 300, 'orange', 'Đường Chiến Thắng (Chợ tự phát, đông đúc)']
         ];
-        
+
         noiseData.forEach(d => {
             const circle = L.circle([d[0], d[1]], {
                 color: d[3],
@@ -1126,87 +1336,47 @@ function toggleHeatmap() {
     } else {
         btn.style.background = '';
         btn.style.color = '';
-        
         heatmapLayers.forEach(l => map.removeLayer(l));
         heatmapLayers = [];
     }
 }
 
-
-
-
-function openSavedRooms() {
-    const container = document.getElementById('saved-list-container');
-    if (savedRooms.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-regular fa-heart" style="font-size:3rem; margin-bottom:15px;"></i><br>Bạn chưa lưu phòng nào.</div>';
-    } else {
-        const rooms = mockRooms.filter(r => savedRooms.includes(r.id));
-        container.innerHTML = rooms.map(room => `
-            <div class="listing-card" style="display:flex; flex-direction:row; gap:15px;">
-                <img src="${room.img}" style="width:120px; height:100px; object-fit:cover; border-radius:8px;">
-                <div>
-                    <h4 style="font-size:1.1rem; margin-bottom:5px;">${room.title}</h4>
-                    <p style="color:#ef4444; font-weight:bold;">${room.price}</p>
-                    <button onclick="openDetail(${room.id})" class="btn-outline" style="margin-top:10px; padding:5px 10px;">Xem lại</button>
-                </div>
-            </div>
-        `).join('');
-    }
-    document.getElementById('saved-modal').classList.remove('hidden');
-}
-
-function openHistory() {
-    const container = document.getElementById('history-list-container');
-    container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-clock-rotate-left" style="font-size:3rem; margin-bottom:15px;"></i><br>Bạn chưa liên hệ chủ nhà nào.</div>';
-    document.getElementById('history-modal').classList.remove('hidden');
-}
-
-
-
 function handleUserChat() {
     const input = document.getElementById('chat-input');
-    let text = input.value.trim();
+    const text = input.value.trim();
     if (!text) return;
-    
+
     input.value = '';
-    
+
     const body = document.getElementById('chat-body');
-    // User message
     body.innerHTML += `<div class="msg user" style="margin-left:auto; text-align:right;">${text}</div>`;
-    
-    // Typing indicator
+
     const typingId = 'typing-' + Date.now();
     body.innerHTML += `<div id="${typingId}" class="msg bot typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
     body.scrollTop = body.scrollHeight;
-    
+
     setTimeout(() => {
-        document.getElementById(typingId).remove();
-        
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+
         let response = "";
-        let lowerText = text.toLowerCase();
-        
-        // --- SMART AI KNOWLEDGE BASE ---
+        const lowerText = text.toLowerCase();
+
         if (lowerText.includes('chào') || lowerText.includes('hello')) {
             response = "Chào bạn! 👋 Mình là AI của MyRentPlace. Mình có thể giúp gì cho bạn hôm nay?";
-        } 
-        else if (lowerText.includes('lừa đảo') || lowerText.includes('cò mồi') || lowerText.includes('sợ mất')) {
+        } else if (lowerText.includes('lừa đảo') || lowerText.includes('cò mồi') || lowerText.includes('sợ mất')) {
             response = "Bạn đừng lo nhé! MyRentPlace có hệ thống <b>Tick Xanh</b> đã được xác thực bởi Hội Sinh Viên, cùng tính năng <b>Cọc Trung Gian (Escrow)</b> giúp bảo vệ 100% tiền cọc của bạn. Hãy yên tâm tìm phòng!";
-        }
-        else if (lowerText.includes('rẻ') || lowerText.includes('dưới 2 triệu') || lowerText.includes('< 2 triệu')) {
-            response = "Mình tìm thấy <b>5 phòng</b> đạt Tick Xanh có giá dưới 2 triệu quanh PTIT. Bạn có muốn mình hiển thị lên bản đồ không? <br><br><button class='btn-outline' style='margin-top:5px; font-size:0.8rem;' onclick='handleFilter(&quot;cheap&quot;)'>Lọc phòng < 2 triệu</button>";
-        }
-        else if (lowerText.includes('hợp đồng') || lowerText.includes('điện nước')) {
+        } else if (lowerText.includes('rẻ') || lowerText.includes('dưới 2 triệu') || lowerText.includes('< 2 triệu')) {
+            response = "Mình tìm thấy <b>5 phòng</b> đạt Tick Xanh có giá dưới 2 triệu quanh PTIT. Bạn có muốn mình hiển thị lên bản đồ không? <br><br><button class='btn-outline' style='margin-top:5px; font-size:0.8rem;' onclick='scrollToAndFilter(&quot;cheap&quot;)'>Lọc phòng &lt; 2.5 triệu</button>";
+        } else if (lowerText.includes('hợp đồng') || lowerText.includes('điện nước')) {
             response = "MyRentPlace hỗ trợ công cụ <b>AI Đọc Hợp Đồng</b>, giúp bạn phát hiện ngay các điều khoản bất lợi (như giá điện cắt cổ hay phạt cọc). Bạn hãy bấm vào nút đọc hợp đồng ở phần Chi tiết phòng nhé.";
-        }
-        else if (lowerText.includes('ồn') || lowerText.includes('an ninh')) {
-            response = "Chuyện nhỏ! Bạn hãy bật tính năng <b>Bản đồ ồn ào</b> ở góc phải màn hình để xem các khu vực thường xuyên bị kẹt xe hoặc gần chợ nhé.";
-        }
-        else {
-            // Fetch a random advice from free API to make it "interesting" when AI doesn't know
+        } else if (lowerText.includes('ồn') || lowerText.includes('an ninh')) {
+            response = "Chuyện nhỏ! Bạn hãy bật tính năng <b>Bản đồ ồn ào</b> ở góc phải bản đồ để xem các khu vực thường xuyên bị kẹt xe hoặc gần chợ nhé.";
+        } else {
             fetch('https://api.adviceslip.com/advice')
                 .then(res => res.json())
                 .then(data => {
-                    let advice = data.slip.advice;
+                    const advice = data.slip.advice;
                     body.innerHTML += `<div class="msg bot">Mình chưa hiểu ý bạn lắm về phòng trọ. Nhưng nhân tiện, mình tặng bạn một câu châm ngôn ngẫu nhiên từ API nhé: <br><br><i>"${advice}"</i> 🌟</div>`;
                     body.scrollTop = body.scrollHeight;
                 })
@@ -1214,14 +1384,14 @@ function handleUserChat() {
                     body.innerHTML += `<div class="msg bot">Xin lỗi, hệ thống AI đang học hỏi nên chưa hiểu rõ ý bạn. Bạn thử dùng các từ khóa như: <b>phòng rẻ</b>, <b>lừa đảo</b>, <b>hợp đồng</b> nhé!</div>`;
                     body.scrollTop = body.scrollHeight;
                 });
-            return; // exit early for async fetch
+            return;
         }
-        
+
         body.innerHTML += `<div class="msg bot">${response}</div>`;
         body.scrollTop = body.scrollHeight;
-    }, 1200); // Fake delay for thinking
+    }, 1200);
 }
-// Allow Enter key to send chat
+
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         const input = document.getElementById('chat-input');
@@ -1230,5 +1400,5 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (e.key === 'Enter') handleUserChat();
             });
         }
-    }, 1000);
+    }, 500);
 });
