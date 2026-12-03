@@ -373,8 +373,13 @@ let requestingRoomId = null;
 function initLandingEffects() {
     const header = document.getElementById('site-header');
     if (header) {
+        let lastScrolled = null;
         const updateHeaderScroll = () => {
-            header.classList.toggle('scrolled', window.scrollY > 12);
+            const isScrolled = window.scrollY > 12;
+            if (isScrolled !== lastScrolled) {
+                lastScrolled = isScrolled;
+                header.classList.toggle('scrolled', isScrolled);
+            }
         };
         window.addEventListener('scroll', updateHeaderScroll, { passive: true });
         updateHeaderScroll();
@@ -390,7 +395,7 @@ function initLandingEffects() {
                     obs.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12 });
+        }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
         revealEls.forEach(el => revealObserver.observe(el));
     } else {
         revealEls.forEach(el => el.classList.add('is-visible'));
