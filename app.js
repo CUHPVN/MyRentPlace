@@ -62,7 +62,7 @@ const mockRooms = [
         rating: 4.4, address: "Văn Quán, Hà Đông",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "05/09/2026",
         lat: 20.978, lng: 105.788,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 5, price: "3,500,000đ", title: "Phòng trọ tiện nghi tại Xa La",
@@ -102,7 +102,7 @@ const mockRooms = [
         rating: 4.9, address: "Thanh Xuân Bắc, Thanh Xuân",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "10/09/2026",
         lat: 20.992, lng: 105.8,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 10, price: "2,800,000đ", title: "Phòng trọ tiện nghi tại Chùa Láng",
@@ -142,7 +142,7 @@ const mockRooms = [
         rating: 4.4, address: "Dịch Vọng Hậu, Cầu Giấy",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "15/09/2026",
         lat: 21.037, lng: 105.79,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 15, price: "2,600,000đ", title: "Phòng trọ tiện nghi tại Nghĩa Tân",
@@ -182,7 +182,7 @@ const mockRooms = [
         rating: 4.9, address: "Minh Khai, Hai Bà Trưng",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "20/09/2026",
         lat: 20.998, lng: 105.855,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 20, price: "4,200,000đ", title: "Phòng trọ tiện nghi tại Lò Đúc",
@@ -222,7 +222,7 @@ const mockRooms = [
         rating: 4.4, address: "Quảng An, Tây Hồ",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "25/09/2026",
         lat: 21.066, lng: 105.822,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 25, price: "3,000,000đ", title: "Phòng trọ tiện nghi tại Đội Cấn",
@@ -262,7 +262,7 @@ const mockRooms = [
         rating: 4.9, address: "Ngọc Lâm, Long Biên",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "02/09/2026",
         lat: 21.046, lng: 105.875,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 30, price: "3,500,000đ", title: "Phòng trọ tiện nghi tại Aeon Mall",
@@ -302,7 +302,7 @@ const mockRooms = [
         rating: 4.4, address: "Đa Tốn, Gia Lâm",
         elec: "3,500đ", water: "100k", internet: "Miễn phí", verifiedDate: "07/09/2026",
         lat: 20.999, lng: 105.932,
-        verifiedBy: "Cộng đồng MyRentPlace"
+        verifiedBy: "Cộng đồng My Rentplace"
     },
     {
         id: 35, price: "1,500,000đ", title: "Phòng trọ tiện nghi tại Đông Anh",
@@ -478,7 +478,7 @@ function openLegalModal(topic) {
     const contentMap = {
         privacy: {
             title: '<i class="fa-solid fa-user-shield" style="color:var(--primary);"></i> Chính sách bảo mật',
-            body: '<p>My Rent Place chỉ sử dụng thông tin đăng nhập Google/SĐT để lưu danh sách phòng yêu thích, lịch sử liên hệ và bảo vệ giao dịch cọc Escrow. Dữ liệu sinh viên không bao giờ được chia sẻ cho bên môi giới thứ ba.</p>'
+            body: '<p>My Rentplace chỉ sử dụng thông tin đăng nhập Google/SĐT để lưu danh sách phòng yêu thích, lịch sử liên hệ và bảo vệ giao dịch cọc Escrow. Dữ liệu sinh viên không bao giờ được chia sẻ cho bên môi giới thứ ba.</p>'
         },
         terms: {
             title: '<i class="fa-solid fa-scale-balanced" style="color:var(--primary);"></i> Điều khoản sử dụng',
@@ -486,19 +486,19 @@ function openLegalModal(topic) {
         },
         escrow: {
             title: '<i class="fa-solid fa-building-lock" style="color:var(--primary);"></i> Quy chế Cọc Trung Gian (Escrow)',
-            body: '<p>1. Sinh viên chuyển tiền cọc vào ví bảo lãnh của My Rent Place.<br>2. Số tiền được đóng băng cho tới ngày nhận phòng.<br>3. Chỉ khi sinh viên xác nhận phòng đúng như video Tick Xanh, tiền mới giải ngân cho chủ trọ.</p>'
+            body: '<p>1. Sinh viên chuyển tiền cọc vào ví bảo lãnh của My Rentplace.<br>2. Số tiền được đóng băng cho tới ngày nhận phòng.<br>3. Chỉ khi sinh viên xác nhận phòng đúng như video Tick Xanh, tiền mới giải ngân cho chủ trọ.</p>'
         },
         verify: {
             title: '<i class="fa-solid fa-circle-check" style="color:var(--success);"></i> Hướng dẫn kiểm định Tick Xanh',
             body: '<p>Mỗi phòng Tick Xanh trải qua 3 bước: (1) Đối chiếu CCCD &amp; giấy tờ chủ nhà, (2) Sinh viên tình nguyện quay video liền mạch thực tế, (3) Xác nhận bảng giá điện, nước, internet cố định.</p>'
         },
         'social-fb': {
-            title: '<i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Cộng đồng Facebook My Rent Place',
-            body: '<p>Kết nối cùng hơn 1,200 tân sinh viên PTIT tại fanpage chính thức: <strong>My Rent Place — Trọ Sạch PTIT</strong> để cập nhật cảnh báo lừa đảo mỗi ngày.</p>'
+            title: '<i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Cộng đồng Facebook My Rentplace',
+            body: '<p>Kết nối cùng hơn 1,200 tân sinh viên PTIT tại fanpage chính thức: <strong>My Rentplace — Trọ Sạch PTIT</strong> để cập nhật cảnh báo lừa đảo mỗi ngày.</p>'
         },
         'social-tt': {
             title: '<i class="fa-brands fa-tiktok" style="color:var(--accent);"></i> Kênh TikTok Review Phòng Thật',
-            body: '<p>Theo dõi series video walk-through 60 giây soi từng ngõ ngách phòng trọ quanh Triều Khúc, Mỗ Lao, Văn Quán trên kênh <strong>@myrentplace.ptit</strong>.</p>'
+            body: '<p>Theo dõi series video walk-through 60 giây soi từng ngõ ngách phòng trọ quanh Triều Khúc, Mỗ Lao, Văn Quán trên kênh <strong>@My Rentplace.ptit</strong>.</p>'
         },
         'social-yt': {
             title: '<i class="fa-brands fa-youtube" style="color:var(--danger);"></i> Kênh YouTube Cẩm Nang Tân Sinh Viên',
@@ -955,13 +955,13 @@ function submitRentalRequest() {
         sentRequests.unshift({
             roomId: requestingRoomId,
             phone,
-            msg: msg || 'Hỏi thuê phòng trọ qua My Rent Place',
+            msg: msg || 'Hỏi thuê phòng trọ qua My Rentplace',
             time: new Date().toLocaleString('vi-VN')
         });
         localStorage.setItem('sentRequests', JSON.stringify(sentRequests));
     }
 
-    alert("Thành công! Yêu cầu thuê phòng của bạn đã được gửi đến hệ thống an toàn của MyRentPlace.\nChủ nhà sẽ liên hệ với bạn qua SĐT " + phone + " trong vòng 24h tới để sắp xếp lịch xem nhà thực tế.");
+    alert("Thành công! Yêu cầu thuê phòng của bạn đã được gửi đến hệ thống an toàn của My Rentplace.\nChủ nhà sẽ liên hệ với bạn qua SĐT " + phone + " trong vòng 24h tới để sắp xếp lịch xem nhà thực tế.");
     closeModal('request-modal');
     document.getElementById('req-phone').value = '';
     document.getElementById('req-msg').value = '';
@@ -1187,7 +1187,7 @@ function openEscrow() {
         <div style="text-align:center; padding:10px;">
             <i class="fa-solid fa-building-lock" style="font-size:3rem; color:var(--primary); margin-bottom:15px;"></i>
             <h3>Thanh toán tiền cọc: 2,000,000đ</h3>
-            <p style="color:var(--text-muted); margin-top:10px; font-size:0.92rem;">Số tiền này sẽ được giữ tại ví trung gian của MyRentPlace. Khi bạn chuyển đến ở và xác nhận phòng đúng như thực tế, tiền mới được chuyển cho chủ nhà.</p>
+            <p style="color:var(--text-muted); margin-top:10px; font-size:0.92rem;">Số tiền này sẽ được giữ tại ví trung gian của My Rentplace. Khi bạn chuyển đến ở và xác nhận phòng đúng như thực tế, tiền mới được chuyển cho chủ nhà.</p>
             <button class="book-btn" style="width:100%; margin-top:20px;" onclick="alert('Mô phỏng thanh toán VNPay/Momo thành công!'); closeModal('escrow-modal');">Thanh toán ngay bằng Momo</button>
         </div>
     `;
@@ -1363,13 +1363,13 @@ function handleUserChat() {
         const lowerText = text.toLowerCase();
 
         if (lowerText.includes('chào') || lowerText.includes('hello')) {
-            response = "Chào bạn! 👋 Mình là AI của MyRentPlace. Mình có thể giúp gì cho bạn hôm nay?";
+            response = "Chào bạn! 👋 Mình là AI của My Rentplace. Mình có thể giúp gì cho bạn hôm nay?";
         } else if (lowerText.includes('lừa đảo') || lowerText.includes('cò mồi') || lowerText.includes('sợ mất')) {
-            response = "Bạn đừng lo nhé! MyRentPlace có hệ thống <b>Tick Xanh</b> đã được xác thực bởi Hội Sinh Viên, cùng tính năng <b>Cọc Trung Gian (Escrow)</b> giúp bảo vệ 100% tiền cọc của bạn. Hãy yên tâm tìm phòng!";
+            response = "Bạn đừng lo nhé! My Rentplace có hệ thống <b>Tick Xanh</b> đã được xác thực bởi Hội Sinh Viên, cùng tính năng <b>Cọc Trung Gian (Escrow)</b> giúp bảo vệ 100% tiền cọc của bạn. Hãy yên tâm tìm phòng!";
         } else if (lowerText.includes('rẻ') || lowerText.includes('dưới 2 triệu') || lowerText.includes('< 2 triệu')) {
             response = "Mình tìm thấy <b>5 phòng</b> đạt Tick Xanh có giá dưới 2 triệu quanh PTIT. Bạn có muốn mình hiển thị lên bản đồ không? <br><br><button class='btn-outline' style='margin-top:5px; font-size:0.8rem;' onclick='scrollToAndFilter(&quot;cheap&quot;)'>Lọc phòng &lt; 2.5 triệu</button>";
         } else if (lowerText.includes('hợp đồng') || lowerText.includes('điện nước')) {
-            response = "MyRentPlace hỗ trợ công cụ <b>AI Đọc Hợp Đồng</b>, giúp bạn phát hiện ngay các điều khoản bất lợi (như giá điện cắt cổ hay phạt cọc). Bạn hãy bấm vào nút đọc hợp đồng ở phần Chi tiết phòng nhé.";
+            response = "My Rentplace hỗ trợ công cụ <b>AI Đọc Hợp Đồng</b>, giúp bạn phát hiện ngay các điều khoản bất lợi (như giá điện cắt cổ hay phạt cọc). Bạn hãy bấm vào nút đọc hợp đồng ở phần Chi tiết phòng nhé.";
         } else if (lowerText.includes('ồn') || lowerText.includes('an ninh')) {
             response = "Chuyện nhỏ! Bạn hãy bật tính năng <b>Bản đồ ồn ào</b> ở góc phải bản đồ để xem các khu vực thường xuyên bị kẹt xe hoặc gần chợ nhé.";
         } else {
